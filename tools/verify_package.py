@@ -155,7 +155,7 @@ def followup_review(root):
     }
 
 
-def verify(root, temp):
+def verify(root, temp, *, skip_targeted=False):
     main = root / 'main'
     followup = root / 'followup'
     tmp_main = temp / 'main'
@@ -197,7 +197,9 @@ def verify(root, temp):
         assert sha(root / 'source_csv' / f'{split}.csv') == cfg['dataset_sha256'][split]
     result = followup_review(root)
     targeted = root / 'targeted'
-    if targeted.is_dir():
+    if skip_targeted:
+        result['targeted_status'] = 'skipped by request'
+    elif targeted.is_dir():
         tmp_targeted = temp / 'targeted'
         run(targeted / 'analyze.py', '--output', tmp_targeted)
         for name in ('summary.csv', 'paired_intervals.csv', 'by_seed.csv'):
@@ -211,9 +213,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--review-json', type=Path)
+    parser.add_argument('--skip-targeted', action='store_true',
+                        help='Verify the main series and pilot without the optional targeted archive')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='banking77-check-') as directory:
-        result = verify(args.root.resolve(), Path(directory))
+        result = verify(args.root.resolve(), Path(directory), skip_targeted=args.skip_targeted)
     if args.review_json:
         args.review_json.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False, indent=2))

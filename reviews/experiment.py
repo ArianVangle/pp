@@ -15,7 +15,7 @@ def run(study):
     banking = study == "banking"
     folder = DATA / "banking" if banking else DATA
     out = RESULTS / study
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     train = read_csv(folder / ("real500.csv" if banking else "train.csv"))
     extra = read_csv(folder / ("extras500.csv" if banking else "extra_real.csv"))
     assert len(train) == len(extra) == 500

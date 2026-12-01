@@ -13,6 +13,7 @@ from data_protocol import normalize, read_rows, write_rows
 HERE = Path(__file__).resolve().parent
 
 def main():
+    (HERE / 'data').mkdir(exist_ok=True)
     main_data = ROOT / 'main/data'
     real_pool = read_rows(main_data / 'real500.csv')
     real_source = read_rows(ROOT / 'source_csv/train.csv')

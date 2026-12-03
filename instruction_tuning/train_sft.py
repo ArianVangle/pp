@@ -1,41 +1,34 @@
 """LoRA supervised fine-tuning of a causal language model on instruction data."""
 import argparse
-import hashlib
 import json
+import math
+import platform
 import random
 from pathlib import Path
 
 import torch
+import accelerate
+import peft
+import transformers
 from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments
 
-from common import BASE_MODEL, BASE_REVISION, prompt_text, read_jsonl
+from common import (BASE_MODEL, BASE_REVISION, build_sft_item, read_jsonl,
+                    sha256_file, sha256_jsonl)
 
 
 class SFTDataset(torch.utils.data.Dataset):
-    def __init__(self, rows, tokenizer, max_length):
+    def __init__(self, rows, tokenizer, max_prompt_length, max_response_length):
         self.items = []
+        self.truncated_prompts = 0
+        self.truncated_responses = 0
+        self.target_tokens = 0
         for row in rows:
-            prompt = prompt_text(row)
-            prompt_ids = tokenizer(prompt, add_special_tokens=True)['input_ids']
-            response_ids = tokenizer(row['output'].strip(), add_special_tokens=False)['input_ids']
-            eos = [tokenizer.eos_token_id] if tokenizer.eos_token_id is not None else []
-            # Keep the complete target response whenever possible. Long source
-            # prompts are shortened from the left so supervision is never lost.
-            if len(response_ids) + len(eos) >= max_length:
-                response_ids = response_ids[:max_length - len(eos)]
-                prompt_ids = []
-            prompt_budget = max_length - len(response_ids) - len(eos)
-            prompt_ids = prompt_ids[-prompt_budget:] if prompt_budget else []
-            input_ids = prompt_ids + response_ids + eos
-            labels = [-100] * len(prompt_ids) + response_ids + eos
-            if all(label == -100 for label in labels):
-                raise ValueError(f'No response tokens remain after truncation for row {row.get("id")}')
-            self.items.append({
-                'input_ids': input_ids,
-                'attention_mask': [1] * len(input_ids),
-                'labels': labels,
-            })
+            item, stats = build_sft_item(row, tokenizer, max_prompt_length, max_response_length)
+            self.truncated_prompts += int(stats['prompt_truncated'])
+            self.truncated_responses += int(stats['response_truncated'])
+            self.target_tokens += stats['target_tokens']
+            self.items.append(item)
 
     def __len__(self):
         return len(self.items)
@@ -63,15 +56,11 @@ class SFTCollator:
         }
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def main(args):
+    if args.max_prompt_length < 2 or args.max_response_length < 2:
+        raise ValueError('Prompt and response limits must each leave room for content and markers.')
+    if args.max_prompt_length + args.max_response_length > args.max_length:
+        raise ValueError('--max-prompt-length + --max-response-length must not exceed --max-length.')
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
@@ -83,13 +72,16 @@ def main(args):
     else:
         dtype, device_map = torch.float32, 'cpu'
 
+    train_hash = sha256_jsonl(args.train)
+    validation_hash = sha256_jsonl(args.validation) if args.validation else None
     rows = read_jsonl(args.train)
     validation_rows = read_jsonl(args.validation) if args.validation else []
     tokenizer = AutoTokenizer.from_pretrained(args.base_model, revision=args.base_revision)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
-    dataset = SFTDataset(rows, tokenizer, args.max_length)
-    validation_dataset = SFTDataset(validation_rows, tokenizer, args.max_length) if validation_rows else None
+    dataset = SFTDataset(rows, tokenizer, args.max_prompt_length, args.max_response_length)
+    validation_dataset = (SFTDataset(validation_rows, tokenizer, args.max_prompt_length,
+                                     args.max_response_length) if validation_rows else None)
     model = AutoModelForCausalLM.from_pretrained(
         args.base_model, revision=args.base_revision, torch_dtype=dtype,
     ).to(device_map)
@@ -133,16 +125,40 @@ def main(args):
                       eval_dataset=validation_dataset,
                       data_collator=SFTCollator(tokenizer))
     result = trainer.train()
+    if sha256_jsonl(args.train) != train_hash:
+        raise RuntimeError('Training JSONL changed during the run; refusing to save an unverifiable manifest.')
+    if args.validation and sha256_jsonl(args.validation) != validation_hash:
+        raise RuntimeError('Validation JSONL changed during the run; refusing to save an unverifiable manifest.')
     trainer.save_model(str(output))
-    tokenizer.save_pretrained(output)
+    adapter_path = output / 'adapter_model.safetensors'
+    if not adapter_path.is_file():
+        raise RuntimeError(f'Trainer did not save the expected LoRA weights: {adapter_path}')
     manifest = {
         'base_model': args.base_model, 'base_revision': args.base_revision,
-        'train_file': str(Path(args.train).name), 'train_sha256': sha256(args.train),
+        'train_file': str(Path(args.train).name), 'train_sha256': train_hash,
         'validation_file': str(Path(args.validation).name) if args.validation else None,
-        'validation_sha256': sha256(args.validation) if args.validation else None,
+        'validation_sha256': validation_hash,
         'train_rows': len(rows), 'seed': args.seed, 'epochs': args.epochs,
         'batch_size': args.batch_size, 'gradient_accumulation': args.gradient_accumulation,
         'learning_rate': args.learning_rate, 'max_length': args.max_length,
+        'max_prompt_length': args.max_prompt_length,
+        'max_response_length': args.max_response_length,
+        'train_prompt_truncated_rows': dataset.truncated_prompts,
+        'train_response_truncated_rows': dataset.truncated_responses,
+        'train_target_tokens_per_epoch': dataset.target_tokens,
+        'validation_prompt_truncated_rows': validation_dataset.truncated_prompts if validation_dataset else 0,
+        'validation_response_truncated_rows': validation_dataset.truncated_responses if validation_dataset else 0,
+        'validation_target_tokens': validation_dataset.target_tokens if validation_dataset else 0,
+        'optimizer_steps': result.global_step,
+        'adapter_sha256': sha256_file(adapter_path),
+        'optimizer_steps_per_epoch': math.ceil(math.ceil(len(dataset) / args.batch_size)
+                                               / args.gradient_accumulation),
+        'software_versions': {
+            'python': platform.python_version(), 'torch': torch.__version__,
+            'transformers': transformers.__version__, 'peft': peft.__version__,
+            'accelerate': accelerate.__version__, 'cuda_runtime': torch.version.cuda,
+            'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        },
         'lora': {'rank': args.lora_rank, 'alpha': 2 * args.lora_rank,
                  'dropout': 0.05, 'target_modules': lora.target_modules},
         'device': device_map, 'dtype': str(dtype), 'train_metrics': result.metrics,
@@ -166,6 +182,8 @@ if __name__ == '__main__':
     parser.add_argument('--gradient-accumulation', type=int, default=4)
     parser.add_argument('--learning-rate', type=float, default=2e-4)
     parser.add_argument('--max-length', type=int, default=512)
+    parser.add_argument('--max-prompt-length', type=int, default=320)
+    parser.add_argument('--max-response-length', type=int, default=192)
     parser.add_argument('--lora-rank', type=int, default=8)
     parser.add_argument('--gradient-checkpointing', action='store_true')
     main(parser.parse_args())

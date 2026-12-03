@@ -73,7 +73,7 @@ def main(args):
             for name, scores in systems.items()
         },
         "paired_differences": {},
-        "method": "Whitespace-independent Unicode word tokens; ROUGE-L F1 and unigram F1 against the single reference answer. Paired bootstrap 95% percentile intervals over held-out IDs; descriptive only.",
+        "method": "Whitespace-independent Unicode word tokens; ROUGE-L F1 and unigram F1 against the single reference answer. Paired bootstrap 95% percentile intervals resample held-out prompts conditional on the trained checkpoints; they do not capture variation across training seeds. Results are descriptive only.",
     }
     for comparison in args.compare:
         left, right = comparison.split(":", 1)
@@ -85,6 +85,32 @@ def main(args):
             summary["paired_differences"][key][metric] = {
                 "mean": sum(differences) / len(differences),
                 "bootstrap_95_ci": bootstrap_mean_ci(differences),
+            }
+    seed_groups = {}
+    for comparison in args.compare:
+        left, right = comparison.split(":", 1)
+        left_prefix, left_sep, left_seed = left.rpartition('_')
+        right_prefix, right_sep, right_seed = right.rpartition('_')
+        if left_sep and right_sep and left_seed.isdigit() and left_seed == right_seed:
+            group = f'{left_prefix}_minus_{right_prefix}'
+            seed_groups.setdefault(group, {})[int(left_seed)] = summary['paired_differences'][
+                f'{left}_minus_{right}'
+            ]
+    summary['paired_differences_by_seed'] = {
+        group: {str(seed): values for seed, values in sorted(per_seed.items())}
+        for group, per_seed in seed_groups.items()
+    }
+    summary['seed_level_summary'] = {}
+    for group, per_seed in seed_groups.items():
+        metrics_present = set.intersection(*(set(result) for result in per_seed.values())) if per_seed else set()
+        summary['seed_level_summary'][group] = {}
+        for metric in sorted(metrics_present):
+            means = [per_seed[seed][metric]['mean'] for seed in sorted(per_seed)]
+            summary['seed_level_summary'][group][metric] = {
+                'mean_across_seeds': sum(means) / len(means),
+                'min_seed_mean': min(means), 'max_seed_mean': max(means),
+                'n_seeds': len(means),
+                'note': 'Descriptive seed range; three seeds do not support a precise population-level uncertainty estimate.',
             }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

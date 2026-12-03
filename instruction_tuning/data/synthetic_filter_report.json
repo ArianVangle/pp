@@ -1,0 +1,125 @@
+{
+  "source": "instruction_tuning/data/synthetic.jsonl",
+  "source_rows": 1000,
+  "accepted_rows": 985,
+  "rejected_rows": 15,
+  "rejection_rate": 0.015,
+  "near_duplicate_threshold": 0.93,
+  "rejection_reasons": {
+    "repeated_indefinite_article": 1,
+    "list_count_12_requested_3": 1,
+    "near_duplicate_prompt": 4,
+    "duplicate_list_items": 5,
+    "list_count_4_requested_3": 2,
+    "list_count_6_requested_2": 1,
+    "list_count_1_requested_3": 1
+  },
+  "rejected_examples": [
+    {
+      "id": "synthetic-00006",
+      "category": "information_extraction",
+      "errors": [
+        "repeated_indefinite_article"
+      ]
+    },
+    {
+      "id": "synthetic-00009",
+      "category": "open_qa",
+      "errors": [
+        "list_count_12_requested_3"
+      ]
+    },
+    {
+      "id": "synthetic-00171",
+      "category": "general_qa",
+      "errors": [
+        "near_duplicate_prompt"
+      ]
+    },
+    {
+      "id": "synthetic-00218",
+      "category": "open_qa",
+      "errors": [
+        "duplicate_list_items"
+      ]
+    },
+    {
+      "id": "synthetic-00356",
+      "category": "open_qa",
+      "errors": [
+        "list_count_4_requested_3"
+      ]
+    },
+    {
+      "id": "synthetic-00511",
+      "category": "general_qa",
+      "errors": [
+        "list_count_6_requested_2"
+      ]
+    },
+    {
+      "id": "synthetic-00566",
+      "category": "classification",
+      "errors": [
+        "duplicate_list_items"
+      ]
+    },
+    {
+      "id": "synthetic-00637",
+      "category": "information_extraction",
+      "errors": [
+        "near_duplicate_prompt"
+      ]
+    },
+    {
+      "id": "synthetic-00701",
+      "category": "brainstorming",
+      "errors": [
+        "duplicate_list_items"
+      ]
+    },
+    {
+      "id": "synthetic-00803",
+      "category": "general_qa",
+      "errors": [
+        "list_count_4_requested_3"
+      ]
+    },
+    {
+      "id": "synthetic-00818",
+      "category": "general_qa",
+      "errors": [
+        "near_duplicate_prompt"
+      ]
+    },
+    {
+      "id": "synthetic-00905",
+      "category": "brainstorming",
+      "errors": [
+        "list_count_1_requested_3"
+      ]
+    },
+    {
+      "id": "synthetic-00940",
+      "category": "classification",
+      "errors": [
+        "duplicate_list_items"
+      ]
+    },
+    {
+      "id": "synthetic-00941",
+      "category": "classification",
+      "errors": [
+        "duplicate_list_items"
+      ]
+    },
+    {
+      "id": "synthetic-00971",
+      "category": "open_qa",
+      "errors": [
+        "near_duplicate_prompt"
+      ]
+    }
+  ],
+  "interpretation": "Automated heuristic exclusions; factual correctness still requires human review."
+}

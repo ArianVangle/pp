@@ -1,0 +1,62 @@
+[
+  {
+    "condition": "synthetic500",
+    "seed": 42,
+    "status": "complete"
+  },
+  {
+    "condition": "synthetic500",
+    "seed": 43,
+    "status": "complete"
+  },
+  {
+    "condition": "synthetic500",
+    "seed": 44,
+    "status": "complete"
+  },
+  {
+    "condition": "replay500",
+    "seed": 42,
+    "status": "complete"
+  },
+  {
+    "condition": "replay500",
+    "seed": 43,
+    "status": "complete"
+  },
+  {
+    "condition": "replay500",
+    "seed": 44,
+    "status": "complete"
+  },
+  {
+    "condition": "synthetic2000",
+    "seed": 42,
+    "status": "complete"
+  },
+  {
+    "condition": "synthetic2000",
+    "seed": 43,
+    "status": "complete"
+  },
+  {
+    "condition": "synthetic2000",
+    "seed": 44,
+    "status": "complete"
+  },
+  {
+    "condition": "replay2000",
+    "seed": 42,
+    "status": "complete"
+  },
+  {
+    "condition": "replay2000",
+    "seed": 43,
+    "status": "complete"
+  },
+  {
+    "condition": "replay2000",
+    "seed": 44,
+    "status": "complete"
+  }
+]

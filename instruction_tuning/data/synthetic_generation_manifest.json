@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "seed": 20261203,
+  "max_new_tokens": 700,
+  "do_sample": true,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "repetition_penalty": 1.08,
+  "near_duplicate_threshold": 0.93,
+  "training_source_sha256": "6e938b7914f2f86ae171c14cb565c441be6a9737dfd5c40d2f9158297a5c613e",
+  "accepted_rows": 2000,
+  "generation_requests": 782,
+  "new_rows_in_this_run": 882,
+  "prior_rows_without_generation_manifest": 1118,
+  "seed_scope": "new rows only",
+  "software_versions": {
+    "python": "3.12.10",
+    "torch": "2.7.1+cu118",
+    "transformers": "4.53.3"
+  }
+}

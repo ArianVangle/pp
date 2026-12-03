@@ -1,0 +1,52 @@
+{
+  "seed": 7321,
+  "sample_per_category": 20,
+  "n_sampled": 160,
+  "near_duplicate_threshold": 0.93,
+  "flagged_rows": 1,
+  "flagged_rate": 0.00625,
+  "by_category": {
+    "brainstorming": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "classification": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "closed_qa": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "creative_writing": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "general_qa": {
+      "sampled": 20,
+      "flagged": 1,
+      "flag:list_count_5_requested_3": 1,
+      "flagged_rate": 0.05
+    },
+    "information_extraction": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "open_qa": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    },
+    "summarization": {
+      "sampled": 20,
+      "flagged": 0,
+      "flagged_rate": 0.0
+    }
+  },
+  "interpretation": "Rates are flags from explicit schema, list-count, repeated-article, and prompt-similarity heuristics. They are not human-verified error rates and do not assess factual accuracy."
+}

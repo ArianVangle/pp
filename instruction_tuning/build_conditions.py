@@ -6,7 +6,7 @@ from pathlib import Path
 
 from common import read_jsonl, write_jsonl
 
-DOSES = (250, 500, 1000)
+DOSES = (250, 500, 1000, 2000)
 
 
 def main(args):
@@ -22,7 +22,7 @@ def main(args):
     if len({(r['instruction'], r.get('input', '')) for r in real + extra}) != 1000:
         raise ValueError('Human training prompts must be distinct.')
     if len(synthetic) < max(DOSES):
-        raise ValueError('Generate at least 1000 synthetic instruction-response records first.')
+        raise ValueError(f'Generate at least {max(DOSES)} synthetic instruction-response records first.')
     output.mkdir(parents=True, exist_ok=True)
     conditions = {'real500': real, 'real1000': real + extra}
     synthetic = synthetic[:max(DOSES)]
@@ -51,6 +51,6 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', default='instruction_tuning/data')
-    parser.add_argument('--synthetic', default='instruction_tuning/data/synthetic.jsonl')
-    parser.add_argument('--output', default='instruction_tuning/conditions')
+    parser.add_argument('--synthetic', default='instruction_tuning/data/synthetic_filtered.jsonl')
+    parser.add_argument('--output', default='instruction_tuning/conditions_corrected')
     main(parser.parse_args())

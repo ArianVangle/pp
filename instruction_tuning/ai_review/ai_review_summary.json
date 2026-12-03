@@ -1,22 +1,39 @@
 {
   "n_comparisons": 150,
-  "evaluator": "single AI evaluator",
+  "duplicate_detection": "Exact candidate strings after whitespace collapse and casefold; every such pair is a tie.",
+  "identical_pairs_by_comparison": {
+    "C3": 16,
+    "C1": 15,
+    "C2": 5
+  },
+  "original_non_tie_votes_overridden_by_duplicate_rule": {
+    "C3": 2,
+    "C1": 2,
+    "C2": 1
+  },
   "preferences_by_comparison": {
-    "C1": {
-      "tie": 17,
-      "synthetic500_42": 21,
-      "real500_42": 12
-    },
     "C2": {
       "replay500_42": 15,
-      "synthetic500_42": 23,
-      "tie": 12
+      "synthetic500_42": 22,
+      "tie": 13
     },
     "C3": {
       "real500_42": 15,
-      "real1000_42": 14,
-      "tie": 21
+      "real1000_42": 12,
+      "tie": 23
+    },
+    "C1": {
+      "tie": 19,
+      "synthetic500_42": 20,
+      "real500_42": 11
     }
   },
-  "note": "Descriptive AI preference counts; not an inter-rater or human preference result."
+  "original_judge": {
+    "evaluator": "single AI evaluator",
+    "model_id": null,
+    "prompt": null,
+    "decoding_settings": null,
+    "provenance_note": "These settings were not saved with the original judgments and cannot be reconstructed reliably."
+  },
+  "interpretation": "Only exact duplicate responses are corrected. Other original decisions were not independently rejudged; all AI preferences remain exploratory and are not human-review results."
 }

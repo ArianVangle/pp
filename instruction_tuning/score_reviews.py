@@ -15,6 +15,8 @@ def read(path):
 
 def main(args):
     a, b, key_rows = read(args.reviewer_a), read(args.reviewer_b), read(args.key)
+    if not key_rows:
+        raise ValueError('No non-identical pairs are present in the human review forms.')
     key = {row['item_id']: row for row in key_rows}
     ra, rb = {r['item_id']: r for r in a}, {r['item_id']: r for r in b}
     if set(ra) != set(rb) or set(ra) != set(key):
@@ -32,8 +34,17 @@ def main(args):
             answer_key = key[item_id]
             winner = answer_key['variant_A'] if choice == 'A' else answer_key['variant_B'] if choice == 'B' else 'tie'
             results[answer_key['comparison_code']][reviewer][winner] += 1
+    pair_summary = {}
+    if args.pair_summary and Path(args.pair_summary).exists():
+        pair_summary = json.loads(Path(args.pair_summary).read_text(encoding='utf-8'))
+    auto_ties = pair_summary.get('auto_ties_by_comparison', {})
+    for code, count in auto_ties.items():
+        results[code]['A']['tie'] += int(count)
+        results[code]['B']['tie'] += int(count)
     output = {
-        'n_comparisons': len(labels),
+        'n_comparisons': len(labels) + sum(int(count) for count in auto_ties.values()),
+        'n_human_reviewed_nonidentical_pairs': len(labels),
+        'n_auto_tied_identical_pairs': sum(int(count) for count in auto_ties.values()),
         'exact_agreement': agreement,
         'cohen_kappa': float(kappa),
         'preferences_by_comparison_and_reviewer': {
@@ -52,4 +63,5 @@ if __name__ == '__main__':
     parser.add_argument('--reviewer-b', required=True)
     parser.add_argument('--key', required=True)
     parser.add_argument('--output', default='instruction_tuning/review/summary.json')
+    parser.add_argument('--pair-summary', default='instruction_tuning/review/review_generation_summary.json')
     main(parser.parse_args())

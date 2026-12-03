@@ -1,69 +1,70 @@
-# Instruction tuning project: final results
+# Instruction tuning: corrected final results
 
-Date: 2026-12-03
+Date: 2026-12-04
 
-## Training completed
+## Research question and scope
 
-All 24 planned runs finished: eight data conditions, each with seeds 42, 43, and 44. The target was `Qwen/Qwen2.5-0.5B` at pinned revision `060db6499f32faf8b98477b0a26969ef7d8b9987`; training used response-only causal loss and LoRA rank 8 for three epochs, learning rate `2e-4`, max sequence length 512, effective batch size 8, CUDA bf16. Every run includes an adapter, train/validation hashes, and three epoch validation losses.
+This teacher/student experiment asks whether adding synthetic instruction-response records improves supervised fine-tuning compared with replaying the same number of human-authored Dolly records. The student is `Qwen/Qwen2.5-0.5B` at pinned revision `060db6499f32faf8b98477b0a26969ef7d8b9987`. Synthetic data was generated locally with the separate teacher `Qwen/Qwen2.5-1.5B-Instruct` at pinned revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`.
 
-Human-authored records came from Dolly 15K, pinned revision `bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a` (CC BY-SA 3.0). The synthetic teacher was `Qwen/Qwen2.5-1.5B-Instruct`, pinned revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`.
+This is inspired by Self-Instruct, not an exact reproduction of its iterative task generation and expert-written novel-task evaluation ([Wang et al., 2023](https://arxiv.org/abs/2212.10560)). The held-out test is a split from the same Dolly source, so it measures performance on held-out examples from that source rather than transfer to unseen task families. The earlier TF-IDF and BANKING77 DistilBERT experiments are outside this primary question.
 
-| Condition | Rows | Composition |
+## Corrected training runs
+
+The corrected comparison includes four conditions and three random seeds (42, 43, 44):
+
+| Condition | Training rows | Composition |
 |---|---:|---|
-| `real500` | 500 | 500 unique human-authored |
-| `real1000` | 1,000 | 1,000 unique human-authored |
-| `synthetic250` | 750 | 500 human + 250 synthetic |
-| `replay250` | 750 | 500 human + 250 resampled human |
-| `synthetic500` | 1,000 | 500 human + 500 synthetic |
-| `replay500` | 1,000 | 500 human + 500 resampled human |
-| `synthetic1000` | 1,500 | 500 human + 1,000 synthetic |
-| `replay1000` | 1,500 | 500 human + 1,000 resampled human |
+| `synthetic500` | 1,000 | 500 human-authored + 500 synthetic |
+| `replay500` | 1,000 | 500 human-authored + 500 resampled human |
+| `synthetic2000` | 2,500 | 500 human-authored + 2,000 synthetic |
+| `replay2000` | 2,500 | 500 human-authored + 2,000 resampled human |
 
-## Validation loss
+All 12 corrected runs completed three epochs with response-only causal loss and LoRA rank 8, learning rate `2e-4`, effective batch size 8, and a 512-token sequence budget. Prompt and target clipping are now tracked separately. The canonical prompt encoder preserves the full instruction prefix and response marker while shortening only the context; the answer is capped separately with room reserved for EOS.
 
-Mean validation loss across seeds 42, 43, and 44 (lower is better).
+| Condition | Optimizer steps | Supervised target tokens / epoch | Prompt-clipped rows | Answer-clipped rows |
+|---|---:|---:|---:|---:|
+| `synthetic500` | 375 | 51,545 | 40 | 40 |
+| `replay500` | 375 | 64,723 | 88 | 88 |
+| `synthetic2000` | 939 | 105,700 | 40 | 44 |
+| `replay2000` | 939 | 160,129 | 213 | 181 |
+
+Row counts do not equal training exposure: replay conditions contain about 26% more supervised response tokens per epoch at 500 and 51% more at 2,000. Treat that as a material limitation when interpreting the data-source comparison.
+
+### Validation loss
+
+Mean loss across the three seeds (lower is better):
 
 | Condition | Epoch 1 | Epoch 2 | Epoch 3 |
 |---|---:|---:|---:|
-| `real500` | 1.9522 | 1.9522 | 1.9553 |
-| `synthetic250` | 1.9570 | 1.9609 | 1.9672 |
-| `replay250` | 1.9514 | 1.9714 | 1.9901 |
-| `synthetic500` | 1.9645 | 1.9646 | 1.9700 |
-| `replay500` | 1.9614 | 2.0071 | 2.0493 |
-| `synthetic1000` | 1.9612 | 1.9650 | 1.9719 |
-| `replay1000` | 1.9892 | 2.1208 | 2.2195 |
-| `real1000` | 1.9441 | 1.9462 | 1.9504 |
+| `synthetic500` | 1.9265 | 1.9268 | 1.9351 |
+| `replay500` | 1.9266 | 1.9791 | 2.0277 |
+| `synthetic2000` | 1.9303 | 1.9296 | 1.9379 |
+| `replay2000` | 2.0936 | 2.5011 | 2.7541 |
 
-Validation loss increased from epoch 1 to 3 in most conditions. `real1000` had the lowest validation loss overall. Synthetic-dose runs had lower validation loss than size-matched replay runs at epochs 2–3; this is a validation-set pattern, not by itself a quality conclusion.
+Validation loss rises notably for replay, especially at 2,000 rows. The synthetic and replay sets have different target-token exposure, so this is descriptive evidence for these runs rather than an exposure-controlled causal estimate.
 
-## Held-out evaluation
+## Full held-out evaluation
 
-- Generated deterministic answers for all 200 held-out human prompts from the base model and four primary seed-42 systems: `real500`, `synthetic500`, `replay500`, and `real1000`.
-- Also generated answers for a fixed 50-prompt sample from the base model and every trained adapter (all 24 runs). CSVs are in `instruction_tuning/evaluations` and `instruction_tuning/evaluations_full_test` in the project archive.
-- Automatic lexical metrics compare answers with the single reference answer. They support reproducible comparison, but do not fully measure factuality or instruction-following quality.
+Greedy decoding was run on all 200 held-out prompts for the base model and all 12 corrected adapters. The table shows the mean across the three seeds for each condition. Metrics compare each response with the single reference answer using Unicode word tokens; they measure lexical overlap and response length, not factuality or instruction-following quality on their own.
 
 | System | ROUGE-L F1 | Unigram F1 | Mean response tokens |
 |---|---:|---:|---:|
-| Base | 0.2293 | 0.2993 | 86.71 |
-| `real500_42` | 0.2609 | 0.3262 | 53.03 |
-| `synthetic500_42` | 0.2766 | 0.3389 | 44.29 |
-| `replay500_42` | 0.2671 | 0.3309 | 54.87 |
-| `real1000_42` | 0.2701 | 0.3314 | 55.45 |
+| Base | 0.2226 | 0.2911 | 87.10 |
+| `synthetic500` | 0.2800 | 0.3435 | 42.91 |
+| `replay500` | 0.2675 | 0.3313 | 55.13 |
+| `synthetic2000` | 0.2825 | 0.3479 | 37.83 |
+| `replay2000` | 0.2444 | 0.3116 | 49.61 |
 
-Paired bootstrap comparisons over the 200 prompts gave these ROUGE-L differences for `synthetic500_42`: +0.0096 vs `replay500_42` (95% interval: -0.0122 to +0.0322), +0.0066 vs `real1000_42` (-0.0102 to +0.0235), and +0.0157 vs `real500_42` (-0.0034 to +0.0359). Each interval includes zero, so these automatic comparisons do not establish a clear advantage.
+Paired prompt-bootstrap intervals are conditional on each trained checkpoint and do not capture training-seed uncertainty. For `synthetic500` versus `replay500`, the mean ROUGE-L difference across seeds is +0.0125; seed-specific means range from +0.0036 to +0.0216, and the 95% prompt-bootstrap intervals include zero for all three seeds. For `synthetic2000` versus `replay2000`, the mean difference is +0.0381; seed-specific means range from +0.0289 to +0.0486, with positive prompt-bootstrap intervals in all three checkpoints. These are descriptive results from three seeds and a same-source test split; the token-exposure imbalance above remains.
 
-## Pairwise answer review
+Detailed scores and paired-bootstrap outputs are in `automatic_metrics_corrected.json`; generated responses and manifests are in `evaluations_full_test_corrected/`. The scorer describes the bootstrap and its limits in the JSON output.
 
-A single AI evaluator compared the A/B responses blind to model identity on 50 prompts for each of the three seed-42 comparisons. The evaluator used the instruction and reference answer to judge relevance, correctness, completeness, and repetition. These are descriptive AI-evaluator counts; they are not human judgments and have no inter-rater agreement statistic. The two planned human-review forms were left unfilled, so the protocol's human-review component was not completed.
+## Synthetic-data quality and review limits
 
-| Comparison | Preference after decoding | Tie |
-|---|---|---:|
-| `real500_42` vs `synthetic500_42` | `synthetic500_42`: 21; `real500_42`: 12 | 17 |
-| `replay500_42` vs `synthetic500_42` | `synthetic500_42`: 23; `replay500_42`: 15 | 12 |
-| `real500_42` vs `real1000_42` | `real500_42`: 15; `real1000_42`: 14 | 21 |
+The corrected synthetic set uses strict schema and near-duplicate filters. A stratified heuristic audit sampled 160 rows (20 per category) and found no flagged items. This checks only the configured heuristics; it is not human verification or a measured factuality/error rate. Generation logs and lineage metadata are retained, and unknown provenance fields remain explicitly unknown.
 
-The AI comparisons lean toward `synthetic500_42` in the first two pairs, while the automatic paired intervals remain inconclusive. The AI review and lexical metrics are complementary indicators, not independent human judgments or proof of generalization.
+The existing pairwise answer file contains AI-generated judgments whose original reviewer model, prompt, and decoding settings were not saved. An audit corrected exact duplicate answers to ties; the remaining judgments are exploratory and cannot be reproduced from the saved artifacts. They are not human preferences and are not used as the primary quality result.
 
-## Project limits
+## Reproducibility and artifacts
 
-This is a Self-Instruct-inspired teacher/student experiment, not an exact reproduction: it uses one human source dataset and a separate instruction-tuned teacher. This branch contains the summary, adapters, code, dataset manifests, and evaluation CSVs. The private answer key and unfilled human-review forms are omitted. Treat all preference counts as exploratory and do not claim a human preference result.
+Training configs record model/data hashes, clipping counts, optimizer steps, software versions, and adapter checksums. Evaluation sidecars record model and adapter hashes, evaluation-data hash, settings, and example IDs. Run `python -m unittest discover -s instruction_tuning/tests` to run the regression tests.

@@ -1,0 +1,58 @@
+{
+  "dataset": "databricks/databricks-dolly-15k",
+  "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "download_url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/resolve/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/databricks-dolly-15k.jsonl",
+  "source_file": "dolly.jsonl",
+  "source_sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec",
+  "license": "CC BY-SA 3.0",
+  "split_seed": 2026,
+  "split_sizes": {
+    "test": 200,
+    "validation": 200,
+    "extra_real": 500,
+    "train": 500
+  },
+  "category_counts": {
+    "test": {
+      "brainstorming": 24,
+      "classification": 29,
+      "closed_qa": 24,
+      "creative_writing": 9,
+      "general_qa": 28,
+      "information_extraction": 20,
+      "open_qa": 50,
+      "summarization": 16
+    },
+    "validation": {
+      "brainstorming": 24,
+      "classification": 29,
+      "closed_qa": 24,
+      "creative_writing": 9,
+      "general_qa": 28,
+      "information_extraction": 20,
+      "open_qa": 50,
+      "summarization": 16
+    },
+    "extra_real": {
+      "brainstorming": 59,
+      "classification": 72,
+      "closed_qa": 59,
+      "creative_writing": 24,
+      "general_qa": 71,
+      "information_extraction": 51,
+      "open_qa": 124,
+      "summarization": 40
+    },
+    "train": {
+      "brainstorming": 59,
+      "classification": 72,
+      "closed_qa": 59,
+      "creative_writing": 24,
+      "general_qa": 71,
+      "information_extraction": 51,
+      "open_qa": 124,
+      "summarization": 40
+    }
+  },
+  "prompt_overlap": false
+}

@@ -1,0 +1,22 @@
+{
+  "n_comparisons": 150,
+  "evaluator": "single AI evaluator",
+  "preferences_by_comparison": {
+    "C1": {
+      "tie": 17,
+      "synthetic500_42": 21,
+      "real500_42": 12
+    },
+    "C2": {
+      "replay500_42": 15,
+      "synthetic500_42": 23,
+      "tie": 12
+    },
+    "C3": {
+      "real500_42": 15,
+      "real1000_42": 14,
+      "tie": 21
+    }
+  },
+  "note": "Descriptive AI preference counts; not an inter-rater or human preference result."
+}

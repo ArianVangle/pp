@@ -67,7 +67,8 @@ def main(args):
             'adapter_sha256': sha256_file(adapter / 'adapter_model.safetensors') if adapter else None,
             'data_sha256': sha256_jsonl(args.data), 'n_examples': len(rows),
             'ids_sha256': id_hash, 'max_prompt_length': args.max_prompt_length,
-            'max_new_tokens': args.max_new_tokens, 'do_sample': False,
+            'max_new_tokens': args.max_new_tokens, 'batch_size': args.batch_size,
+            'do_sample': False,
             'dtype': str(dtype),
             'software_versions': {
                 'torch': torch.__version__, 'transformers': transformers.__version__,
@@ -113,7 +114,8 @@ def main(args):
             writer = csv.DictWriter(stream, fieldnames=list(records[0]) if records else [])
             writer.writeheader()
             writer.writerows(records)
-        manifest_path.write_text(json.dumps(expected_manifest, indent=2, ensure_ascii=False) + '\n',
+        output_manifest = {**expected_manifest, 'predictions_sha256': sha256_file(path)}
+        manifest_path.write_text(json.dumps(output_manifest, indent=2, ensure_ascii=False) + '\n',
                                  encoding='utf-8')
         del model
         if device.type == 'cuda':

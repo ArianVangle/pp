@@ -1,0 +1,78 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B",
+  "base_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "train_file": "real500.jsonl",
+  "train_sha256": "6e938b7914f2f86ae171c14cb565c441be6a9737dfd5c40d2f9158297a5c613e",
+  "validation_file": "validation.jsonl",
+  "validation_sha256": "9207503393517d79f9b245c45d381b7f127df002621b684678f33b503a6d96ef",
+  "train_rows": 500,
+  "seed": 42,
+  "epochs": 3.0,
+  "batch_size": 2,
+  "gradient_accumulation": 4,
+  "learning_rate": 0.0002,
+  "max_length": 512,
+  "max_prompt_length": 320,
+  "max_response_length": 192,
+  "train_prompt_truncated_rows": 40,
+  "train_response_truncated_rows": 38,
+  "train_target_tokens_per_epoch": 32093,
+  "validation_prompt_truncated_rows": 17,
+  "validation_response_truncated_rows": 14,
+  "validation_target_tokens": 12713,
+  "optimizer_steps": 189,
+  "adapter_sha256": "1d68bf87c386ae520edfdafea03829e6ad50a50b8e62318f880a51cb5ab9832e",
+  "optimizer_steps_per_epoch": 63,
+  "software_versions": {
+    "python": "3.12.10",
+    "torch": "2.7.1+cu118",
+    "transformers": "4.53.3",
+    "peft": "0.17.1",
+    "accelerate": "1.13.0",
+    "cuda_runtime": "11.8",
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_modules": "{'v_proj', 'k_proj', 'o_proj', 'q_proj'}"
+  },
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "train_metrics": {
+    "train_runtime": 212.5676,
+    "train_samples_per_second": 7.057,
+    "train_steps_per_second": 0.889,
+    "total_flos": 667520862514176.0,
+    "train_loss": 1.9141073983813088,
+    "epoch": 3.0
+  },
+  "validation_metrics": [
+    {
+      "eval_loss": 1.9157370328903198,
+      "eval_runtime": 20.541,
+      "eval_samples_per_second": 9.737,
+      "eval_steps_per_second": 1.217,
+      "epoch": 1.0,
+      "step": 63
+    },
+    {
+      "eval_loss": 1.9162402153015137,
+      "eval_runtime": 5.3503,
+      "eval_samples_per_second": 37.381,
+      "eval_steps_per_second": 4.673,
+      "epoch": 2.0,
+      "step": 126
+    },
+    {
+      "eval_loss": 1.9207544326782227,
+      "eval_runtime": 5.3797,
+      "eval_samples_per_second": 37.177,
+      "eval_steps_per_second": 4.647,
+      "epoch": 3.0,
+      "step": 189
+    }
+  ],
+  "response_only_loss": true
+}

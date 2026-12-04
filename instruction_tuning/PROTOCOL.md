@@ -12,7 +12,7 @@ This is a teacher/student experiment inspired by Self-Instruct. Self-Instruct it
 - Target: `Qwen/Qwen2.5-0.5B`, pinned revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
 - Synthetic teacher: `Qwen/Qwen2.5-1.5B-Instruct`, pinned revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`.
 - Split: 500 core train, 500 additional real, 200 validation, and 200 held-out human test prompts. Exact normalized prompt overlap is removed before splitting.
-- Synthetic generation may use core train examples only. Preserve raw prompts and generations in the corresponding generation log and record model revision, random seed, decoding settings, software versions, and filter rules.
+- Synthetic generation may use core train examples only. Preserve raw prompts and generations in the corresponding generation log and record model revision, random seed, decoding settings, software versions, and filter rules. Reject non-string instruction/input/output values before normalization; the input may be the empty string but lists, dictionaries, and nulls are invalid. Before building any final condition, check normalized training prompts against core train, extra real, validation, and test splits. Replace rejected or overlapping synthetic rows with newly filtered rows while preserving the requested dose.
 
 ## Conditions and comparisons
 

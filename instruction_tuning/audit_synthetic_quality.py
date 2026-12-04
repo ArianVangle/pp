@@ -12,6 +12,9 @@ from quality import validation_errors
 
 def main(args):
     train = read_jsonl(Path(args.data) / 'train.jsonl')
+    extra = read_jsonl(Path(args.data) / 'extra_real.jsonl')
+    validation = read_jsonl(Path(args.data) / 'validation.jsonl')
+    test = read_jsonl(Path(args.data) / 'test.jsonl')
     synthetic = read_jsonl(args.synthetic)
     groups = defaultdict(list)
     for row in synthetic:
@@ -25,7 +28,8 @@ def main(args):
     by_category = defaultdict(Counter)
     for row in sampled:
         item = {key: row.get(key, '') for key in ('instruction', 'input', 'output')}
-        known_prompts = [other['instruction'] + ' ' + other.get('input', '') for other in train]
+        known_prompts = [other['instruction'] + ' ' + other.get('input', '')
+                         for other in train + extra + validation + test]
         known_prompts.extend(
             other['instruction'] + ' ' + other.get('input', '')
             for other in synthetic if other.get('id') != row.get('id')
@@ -72,7 +76,7 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', default='instruction_tuning/data')
-    parser.add_argument('--synthetic', default='instruction_tuning/data/synthetic_filtered.jsonl')
+    parser.add_argument('--synthetic', default='instruction_tuning/data/synthetic_clean.jsonl')
     parser.add_argument('--output', default='instruction_tuning/quality_audit_corrected')
     parser.add_argument('--sample-per-category', type=int, default=20)
     parser.add_argument('--seed', type=int, default=7321)

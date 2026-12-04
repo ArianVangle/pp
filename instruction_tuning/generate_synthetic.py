@@ -30,7 +30,11 @@ def main(args):
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
-    train = read_jsonl(Path(args.data) / 'train.jsonl')
+    data = Path(args.data)
+    train = read_jsonl(data / 'train.jsonl')
+    extra = read_jsonl(data / 'extra_real.jsonl')
+    validation = read_jsonl(data / 'validation.jsonl')
+    test = read_jsonl(data / 'test.jsonl')
     groups = defaultdict(list)
     for row in train:
         groups[row['category']].append(row)
@@ -51,15 +55,27 @@ def main(args):
     ).to(device).eval()
 
     output = Path(args.output)
+    raw_path = output.with_name(f'{output.stem}_generation_log.jsonl')
+    if not args.append and not args.overwrite and (output.exists() or raw_path.exists()):
+        raise FileExistsError(
+            f'{output} or its raw log already exists; choose a new output path or pass --overwrite.'
+        )
     accepted = read_jsonl(output) if args.append and output.exists() else []
     initial_count = len(accepted)
+    known_prompts = [row['instruction'] + ' ' + row.get('input', '')
+                     for row in train + extra + validation + test]
+    for row in accepted:
+        candidate = {key: row.get(key) for key in ('instruction', 'input', 'output')}
+        errors = validation_errors(candidate, known_prompts,
+                                   near_duplicate_threshold=args.near_duplicate_threshold)
+        if errors:
+            raise ValueError(f"Refusing to append to an invalid synthetic pool at {row.get('id')}: {errors}")
+        known_prompts.append(candidate['instruction'] + ' ' + candidate['input'])
     accepted_ids = [str(row.get('id', '')) for row in accepted]
     numeric_ids = [int(value.rsplit('-', 1)[1]) for value in accepted_ids
                    if value.startswith('synthetic-') and value.rsplit('-', 1)[1].isdigit()]
     next_id = max(numeric_ids, default=-1) + 1
-    raw_path = output.with_name(f'{output.stem}_generation_log.jsonl')
     audit = read_jsonl(raw_path) if args.append and raw_path.exists() else []
-    known_prompts = [row['instruction'] + ' ' + row.get('input', '') for row in train + accepted]
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     while len(accepted) < args.count and len(audit) < args.max_requests:
         category = rng.choices(categories, weights=weights, k=1)[0]
@@ -97,9 +113,12 @@ def main(args):
             if not isinstance(item, dict) or set(item) != {'instruction', 'input', 'output'}:
                 rejected['schema_fields'] += 1
                 continue
-            instruction = str(item.get('instruction', '')).strip()
-            context = str(item.get('input', '')).strip()
-            answer = str(item.get('output', '')).strip()
+            if any(not isinstance(item.get(key), str) for key in ('instruction', 'input', 'output')):
+                rejected['non_string_field'] += 1
+                continue
+            instruction = item['instruction'].strip()
+            context = item['input'].strip()
+            answer = item['output'].strip()
             candidate = {'instruction': instruction, 'input': context, 'output': answer}
             errors = validation_errors(candidate, known_prompts,
                                        near_duplicate_threshold=args.near_duplicate_threshold)
@@ -112,6 +131,7 @@ def main(args):
                 'input': context, 'output': answer, 'category': category, 'source': 'synthetic',
                 'generation_request': len(audit) + 1, 'generation_seed': args.seed,
                 'generator_model': GENERATOR_MODEL, 'generator_revision': GENERATOR_REVISION,
+                'generation_log': raw_path.name, 'seed_provenance': 'recorded_in_request_log',
             })
             next_id += 1
             accepted_this_call += 1
@@ -144,7 +164,7 @@ def main(args):
         'software_versions': {'python': platform.python_version(), 'torch': torch.__version__,
                               'transformers': transformers.__version__},
     }
-    output.with_name('synthetic_generation_manifest.json').write_text(
+    output.with_name(f'{output.stem}_manifest.json').write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(json.dumps({'accepted': len(accepted), 'requests': len(audit),
                       'category_counts': dict(Counter(r['category'] for r in accepted)),
@@ -154,12 +174,14 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', default='instruction_tuning/data')
-    parser.add_argument('--output', default='instruction_tuning/data/synthetic_filtered.jsonl')
+    parser.add_argument('--output', default='instruction_tuning/data/synthetic_fresh.jsonl')
     parser.add_argument('--count', type=int, default=2000)
     parser.add_argument('--seed', type=int, default=1212)
     parser.add_argument('--max-requests', type=int, default=2000)
     parser.add_argument('--max-new-tokens', type=int, default=700)
     parser.add_argument('--near-duplicate-threshold', type=float, default=0.93)
+    parser.add_argument('--overwrite', action='store_true',
+                        help='Replace the selected output and its generation log.')
     parser.add_argument('--append', action='store_true',
                         help='Keep existing examples and continue generation until --count total rows.')
     main(parser.parse_args())

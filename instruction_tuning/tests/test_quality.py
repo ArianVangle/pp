@@ -32,6 +32,13 @@ class SyntheticQualityTests(unittest.TestCase):
         known = ['Name three famous bridges in the United States today.']
         self.assertIn('near_duplicate_prompt', validation_errors(item, known))
 
+    def test_rejects_non_string_fields_instead_of_stringifying_them(self):
+        item = {'instruction': 'List three places.', 'input': None,
+                'output': ['A', 'B', 'C']}
+        errors = validation_errors(item)
+        self.assertIn('non_string_input', errors)
+        self.assertIn('non_string_output', errors)
+
 
 if __name__ == '__main__':
     unittest.main()

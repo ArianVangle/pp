@@ -49,8 +49,17 @@ def validation_errors(item, known_prompts=(), near_duplicate_threshold=0.93):
     errors = []
     if set(item) != {'instruction', 'input', 'output'}:
         errors.append('schema_fields')
-    instruction = str(item.get('instruction', '')).strip()
-    answer = str(item.get('output', '')).strip()
+    invalid_types = [key for key in ('instruction', 'input', 'output')
+                     if not isinstance(item.get(key), str)]
+    if invalid_types:
+        errors.extend(f'non_string_{key}' for key in invalid_types)
+        return errors
+    instruction_value = item.get('instruction')
+    input_value = item.get('input')
+    answer_value = item.get('output')
+    instruction = instruction_value.strip() if isinstance(instruction_value, str) else ''
+    context = input_value.strip() if isinstance(input_value, str) else ''
+    answer = answer_value.strip() if isinstance(answer_value, str) else ''
     if not instruction:
         errors.append('empty_instruction')
     if not answer:
@@ -67,7 +76,7 @@ def validation_errors(item, known_prompts=(), near_duplicate_threshold=0.93):
         normalized_items = [normalize(item) for item in items]
         if len(set(normalized_items)) < len(normalized_items):
             errors.append('duplicate_list_items')
-    key = normalized(instruction + ' ' + str(item.get('input', '')))
+    key = normalized(instruction + ' ' + context)
     if key:
         for known in known_prompts:
             candidate = normalized(str(known))

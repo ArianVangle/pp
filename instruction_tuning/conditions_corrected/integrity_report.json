@@ -1,0 +1,27 @@
+{
+  "synthetic_source": "instruction_tuning\\data\\synthetic_clean.jsonl",
+  "synthetic_source_sha256": "20d35da46a926f98bba310d72b624c967ab61a299ab0bfa7fa727120d6be3090",
+  "core_train_rows": 500,
+  "extra_real_rows": 500,
+  "validation_rows": 200,
+  "test_rows": 200,
+  "accepted_synthetic_rows_used": 2000,
+  "non_string_training_fields": 0,
+  "normalized_prompt_overlap_with_validation_or_test": 0,
+  "condition_rows": {
+    "real500": 500,
+    "real1000": 1000,
+    "synthetic250": 750,
+    "replay250": 750,
+    "synthetic500": 1000,
+    "replay500": 1000,
+    "synthetic1000": 1500,
+    "replay1000": 1500,
+    "synthetic2000": 2500,
+    "replay2000": 2500
+  },
+  "checks": [
+    "Every instruction, input, and output is a string.",
+    "No final training prompt exactly overlaps validation or test after normalization."
+  ]
+}

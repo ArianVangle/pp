@@ -4,12 +4,13 @@
   "base_model": "Qwen/Qwen2.5-0.5B",
   "base_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
   "adapter": "synthetic2000_44",
-  "adapter_sha256": "e5777d7a481f1e63de98775a511c33f534516b44e6541cd114a9e32410e71409",
+  "adapter_sha256": "7b76b1ae9e0411301ab6ed3929324ad1c8f0e4f4506e29ba2688a900b5bdde8e",
   "data_sha256": "de860f4bc561e25d3049311303a5d616d9fb87fcff2165fadc86ce6ea86177e3",
   "n_examples": 200,
   "ids_sha256": "7e01b07bf4bbe4ddfa0603420a6befc16a2c074b454f2343ed96c355ea686a8b",
   "max_prompt_length": 320,
   "max_new_tokens": 192,
+  "batch_size": 16,
   "do_sample": false,
   "dtype": "torch.bfloat16",
   "software_versions": {
@@ -17,5 +18,6 @@
     "transformers": "4.53.3",
     "peft": "0.17.1",
     "accelerate": "1.13.0"
-  }
+  },
+  "predictions_sha256": "832ef15f51e65d49b5b8e9cede09f139568c3929f8a4271bbceda818fc3c0b88"
 }

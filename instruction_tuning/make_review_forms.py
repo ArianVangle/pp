@@ -7,11 +7,14 @@ from collections import Counter
 from pathlib import Path
 
 
-PAIRS = {
-    'C1': ('real500_42', 'synthetic500_42'),
-    'C2': ('replay500_42', 'synthetic500_42'),
-    'C3': ('real500_42', 'real1000_42'),
-}
+DEFAULT_PAIRS = [
+    'real500_42:synthetic250_42',
+    'real500_42:synthetic500_42',
+    'real500_42:synthetic1000_42',
+    'real500_42:synthetic2000_42',
+    'replay500_42:synthetic500_42',
+    'replay2000_42:synthetic2000_42',
+]
 
 
 def load_csv(path):
@@ -31,7 +34,9 @@ def write_csv(path, rows):
 
 def main(args):
     source = Path(args.evaluations)
-    models = {name: load_csv(source / f'{name}.csv') for pair in PAIRS.values() for name in pair}
+    pairs = {f'C{index}': tuple(pair.split(':', 1))
+             for index, pair in enumerate(args.pairs or DEFAULT_PAIRS, 1)}
+    models = {name: load_csv(source / f'{name}.csv') for pair in pairs.values() for name in pair}
     shared_ids = set.intersection(*(set(rows) for rows in models.values()))
     ids = sorted(shared_ids)
     rng = random.Random(args.seed)
@@ -39,7 +44,7 @@ def main(args):
         ids = sorted(rng.sample(ids, args.limit))
     forms, keys = [], []
     auto_ties = Counter()
-    for code, (left_name, right_name) in PAIRS.items():
+    for code, (left_name, right_name) in pairs.items():
         for item_id in ids:
             left, right = models[left_name][item_id], models[right_name][item_id]
             if ' '.join(left['response'].split()).casefold() == ' '.join(right['response'].split()).casefold():
@@ -71,7 +76,7 @@ def main(args):
         'n_human_review_items_total': len(forms),
         'auto_ties_by_comparison': dict(auto_ties),
         'human_review_items_by_comparison': {
-            code: len(ids) - auto_ties[code] for code in PAIRS
+            code: len(ids) - auto_ties[code] for code in pairs
         },
         'note': 'Responses identical after whitespace/case normalization are ties and are not sent to reviewers.',
     }
@@ -91,4 +96,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', default='instruction_tuning/review')
     parser.add_argument('--limit', type=int, default=50)
     parser.add_argument('--seed', type=int, default=7321)
+    parser.add_argument('--pairs', nargs='*', default=None,
+                        help='Optional LEFT_SYSTEM:RIGHT_SYSTEM pairs; default uses corrected seed-42 conditions.')
     main(parser.parse_args())

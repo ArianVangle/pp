@@ -1,0 +1,102 @@
+{
+  "n_examples": 200,
+  "systems": {
+    "base": {
+      "rouge_l_f1": 0.22930720101659718,
+      "unigram_f1": 0.299336107747097,
+      "response_tokens": 86.705
+    },
+    "real500_42": {
+      "rouge_l_f1": 0.26093148116276926,
+      "unigram_f1": 0.3262079821664044,
+      "response_tokens": 53.03
+    },
+    "synthetic500_42": {
+      "rouge_l_f1": 0.2766463300290174,
+      "unigram_f1": 0.338891405274516,
+      "response_tokens": 44.29
+    },
+    "replay500_42": {
+      "rouge_l_f1": 0.26706184140520295,
+      "unigram_f1": 0.33085410517422453,
+      "response_tokens": 54.87
+    },
+    "real1000_42": {
+      "rouge_l_f1": 0.27009236914581564,
+      "unigram_f1": 0.3313993317701774,
+      "response_tokens": 55.445
+    }
+  },
+  "paired_differences": {
+    "synthetic500_42_minus_replay500_42": {
+      "rouge_l_f1": {
+        "mean": 0.009584488623814408,
+        "bootstrap_95_ci": [
+          -0.012210527445093544,
+          0.03217080934075227
+        ]
+      },
+      "unigram_f1": {
+        "mean": 0.008037300100291515,
+        "bootstrap_95_ci": [
+          -0.016050000188597636,
+          0.03295435579116621
+        ]
+      },
+      "response_tokens": {
+        "mean": -10.58,
+        "bootstrap_95_ci": [
+          -17.645,
+          -3.7
+        ]
+      }
+    },
+    "synthetic500_42_minus_real1000_42": {
+      "rouge_l_f1": {
+        "mean": 0.006553960883201721,
+        "bootstrap_95_ci": [
+          -0.010236874612350273,
+          0.023539643410737544
+        ]
+      },
+      "unigram_f1": {
+        "mean": 0.0074920735043386725,
+        "bootstrap_95_ci": [
+          -0.012690945897179333,
+          0.02768513215613174
+        ]
+      },
+      "response_tokens": {
+        "mean": -11.155,
+        "bootstrap_95_ci": [
+          -17.835,
+          -4.61
+        ]
+      }
+    },
+    "synthetic500_42_minus_real500_42": {
+      "rouge_l_f1": {
+        "mean": 0.01571484886624812,
+        "bootstrap_95_ci": [
+          -0.003353104833151555,
+          0.0358686875492269
+        ]
+      },
+      "unigram_f1": {
+        "mean": 0.01268342310811164,
+        "bootstrap_95_ci": [
+          -0.009191237385895999,
+          0.03510820169580862
+        ]
+      },
+      "response_tokens": {
+        "mean": -8.74,
+        "bootstrap_95_ci": [
+          -14.96,
+          -2.66
+        ]
+      }
+    }
+  },
+  "method": "Whitespace-independent Unicode word tokens; ROUGE-L F1 and unigram F1 against the single reference answer. Paired bootstrap 95% percentile intervals over held-out IDs; descriptive only."
+}

@@ -1,0 +1,24 @@
+{
+  "raw_log": "instruction_tuning\\data\\synthetic_filtered_generation_log.jsonl",
+  "raw_requests": 782,
+  "accepted_rows": 1881,
+  "target_rows": 2000,
+  "shortfall": 119,
+  "rejection_counts": {
+    "repeated_indefinite_article": 1,
+    "list_count_12_requested_3": 1,
+    "duplicate_prompt": 269,
+    "non_string_input": 54,
+    "non_string_output": 186,
+    "schema_fields": 6,
+    "duplicate_list_items": 8,
+    "list_count_4_requested_3": 5,
+    "list_count_6_requested_2": 1,
+    "near_duplicate_prompt": 18,
+    "list_count_1_requested_3": 1,
+    "list_count_8_requested_3": 2,
+    "list_count_5_requested_3": 2
+  },
+  "holdout_filter": "Training candidates were checked against core train, extra real, validation, and test prompts before acceptance.",
+  "interpretation": "Malformed non-string fields are rejected, not stringified. Empty input is accepted only as an empty string."
+}

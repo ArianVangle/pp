@@ -1,0 +1,6 @@
+# Install PyTorch separately using the official wheel for the available CUDA runtime.
+transformers==4.53.3
+peft==0.17.1
+accelerate==1.13.0
+safetensors==0.7.0
+scikit-learn==1.7.2

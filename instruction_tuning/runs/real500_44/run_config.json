@@ -1,0 +1,58 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B",
+  "base_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "train_file": "real500.jsonl",
+  "train_sha256": "11db2b409124304cbd0debce5b2bfcabab21368594496c31f77bab464adf94cb",
+  "validation_file": "validation.jsonl",
+  "validation_sha256": "9430b866e67e74707e3e411e8bc4d321e3f40c383245984f80c47ecc7c5474da",
+  "train_rows": 500,
+  "seed": 44,
+  "epochs": 3.0,
+  "batch_size": 2,
+  "gradient_accumulation": 4,
+  "learning_rate": 0.0002,
+  "max_length": 512,
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_modules": "{'o_proj', 'q_proj', 'k_proj', 'v_proj'}"
+  },
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "train_metrics": {
+    "train_runtime": 285.5099,
+    "train_samples_per_second": 5.254,
+    "train_steps_per_second": 0.662,
+    "total_flos": 744246259603968.0,
+    "train_loss": 1.9899188248568742,
+    "epoch": 3.0
+  },
+  "validation_metrics": [
+    {
+      "eval_loss": 1.9519891738891602,
+      "eval_runtime": 5.75,
+      "eval_samples_per_second": 34.782,
+      "eval_steps_per_second": 4.348,
+      "epoch": 1.0,
+      "step": 63
+    },
+    {
+      "eval_loss": 1.9521404504776,
+      "eval_runtime": 5.7244,
+      "eval_samples_per_second": 34.938,
+      "eval_steps_per_second": 4.367,
+      "epoch": 2.0,
+      "step": 126
+    },
+    {
+      "eval_loss": 1.9546713829040527,
+      "eval_runtime": 5.7192,
+      "eval_samples_per_second": 34.97,
+      "eval_steps_per_second": 4.371,
+      "epoch": 3.0,
+      "step": 189
+    }
+  ],
+  "response_only_loss": true
+}

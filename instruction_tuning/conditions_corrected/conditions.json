@@ -1,0 +1,82 @@
+[
+  {
+    "condition": "real500",
+    "n_total": 500,
+    "n_human_unique": 500,
+    "n_synthetic": 0,
+    "n_replay": 0,
+    "file": "real500.jsonl"
+  },
+  {
+    "condition": "real1000",
+    "n_total": 1000,
+    "n_human_unique": 1000,
+    "n_synthetic": 0,
+    "n_replay": 0,
+    "file": "real1000.jsonl"
+  },
+  {
+    "condition": "synthetic250",
+    "n_total": 750,
+    "n_human_unique": 500,
+    "n_synthetic": 250,
+    "n_replay": 0,
+    "file": "synthetic250.jsonl"
+  },
+  {
+    "condition": "replay250",
+    "n_total": 750,
+    "n_human_unique": 500,
+    "n_synthetic": 0,
+    "n_replay": 250,
+    "file": "replay250.jsonl"
+  },
+  {
+    "condition": "synthetic500",
+    "n_total": 1000,
+    "n_human_unique": 500,
+    "n_synthetic": 500,
+    "n_replay": 0,
+    "file": "synthetic500.jsonl"
+  },
+  {
+    "condition": "replay500",
+    "n_total": 1000,
+    "n_human_unique": 500,
+    "n_synthetic": 0,
+    "n_replay": 500,
+    "file": "replay500.jsonl"
+  },
+  {
+    "condition": "synthetic1000",
+    "n_total": 1500,
+    "n_human_unique": 500,
+    "n_synthetic": 1000,
+    "n_replay": 0,
+    "file": "synthetic1000.jsonl"
+  },
+  {
+    "condition": "replay1000",
+    "n_total": 1500,
+    "n_human_unique": 500,
+    "n_synthetic": 0,
+    "n_replay": 1000,
+    "file": "replay1000.jsonl"
+  },
+  {
+    "condition": "synthetic2000",
+    "n_total": 2500,
+    "n_human_unique": 500,
+    "n_synthetic": 2000,
+    "n_replay": 0,
+    "file": "synthetic2000.jsonl"
+  },
+  {
+    "condition": "replay2000",
+    "n_total": 2500,
+    "n_human_unique": 500,
+    "n_synthetic": 0,
+    "n_replay": 2000,
+    "file": "replay2000.jsonl"
+  }
+]

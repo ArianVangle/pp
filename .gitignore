@@ -15,6 +15,8 @@ __pycache__/
 /reviews/data/
 /reviews/generation/
 /reviews/results/
+/instruction_tuning/review/
+/instruction_tuning/ai_review_work/
 /reviews/protocol.txt
 /targeted/data/
 /targeted/analysis/

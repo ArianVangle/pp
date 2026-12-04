@@ -1,0 +1,9 @@
+{
+  "dataset": "instruction_tuning/data/synthetic_filtered.jsonl",
+  "request_log": "instruction_tuning/data/synthetic_filtered_generation_log.jsonl",
+  "synthetic_rows": 2000,
+  "matched_to_request_log": 2000,
+  "missing_request_record": 0,
+  "seed_metadata_missing": 1126,
+  "note": "Legacy generation logs did not record per-request seeds; these remain null rather than inferred."
+}

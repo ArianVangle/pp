@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "system": "real500_44",
+  "base_model": "Qwen/Qwen2.5-0.5B",
+  "base_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "adapter": "real500_44",
+  "adapter_sha256": "2dd9acbdec7f56ce898814a7abf44fdf3057d87266d0f830da1d052883f93748",
+  "data_sha256": "de860f4bc561e25d3049311303a5d616d9fb87fcff2165fadc86ce6ea86177e3",
+  "n_examples": 200,
+  "ids_sha256": "7e01b07bf4bbe4ddfa0603420a6befc16a2c074b454f2343ed96c355ea686a8b",
+  "max_prompt_length": 320,
+  "max_new_tokens": 192,
+  "batch_size": 16,
+  "do_sample": false,
+  "dtype": "torch.bfloat16",
+  "software_versions": {
+    "torch": "2.7.1+cu118",
+    "transformers": "4.53.3",
+    "peft": "0.17.1",
+    "accelerate": "1.13.0"
+  },
+  "predictions_sha256": "05ef9b630c7d864aa0d3f309e824c625b1fbce1d075c7400436a29193799963e"
+}
